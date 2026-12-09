@@ -10,123 +10,130 @@ st.set_page_config(page_title="偽MBTI性格診断 by 増田拓真", page_icon="
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+
+:root {
+    --bg: #f4f1ec;
+    --card: #fbfaf7;
+    --ink: #1f1d1b;
+    --sub: #7a756d;
+    --line: #ddd6ca;
+    --gold: #a98550;
+    --gold-soft: #efe7d8;
+    --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+}
 
 html, body, [class*="css"], .stApp {
     font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif !important;
+    color: var(--ink);
 }
 p, span, label, div { word-break: break-word !important; }
 
-/* 背景 */
-.stApp {
-    background: linear-gradient(160deg, #faf5ff 0%, #fff1f7 55%, #f0f6ff 100%);
-}
+.stApp { background: var(--bg); }
 header[data-testid="stHeader"] { background: transparent; }
-.block-container { padding-top: 2rem !important; max-width: 720px; }
+.block-container { padding-top: 2.5rem !important; max-width: 680px; }
 
 /* ヒーロー */
-.hero { text-align: center; padding: 28px 0 8px; }
+.hero { text-align: center; padding: 36px 0 12px; }
 .hero-badge {
-    display: inline-block; font-size: 11px; letter-spacing: .25em; font-weight: 700;
-    color: #7c3aed; background: #ede9fe; padding: 5px 14px; border-radius: 999px;
+    display: inline-block; font-size: 10.5px; letter-spacing: .45em; font-weight: 500;
+    color: var(--gold); padding: 0 0 10px; border-bottom: 1px solid var(--gold);
 }
 .hero h1 {
-    font-size: 2.6rem; font-weight: 900; line-height: 1.25; margin: 14px 0 6px; padding: 0;
-    background: linear-gradient(90deg, #7c3aed, #ec4899);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-family: var(--serif) !important; font-size: 2.7rem; font-weight: 800; line-height: 1.35;
+    letter-spacing: .12em; margin: 22px 0 10px; padding: 0; color: var(--ink);
 }
-.hero-by { color: #6b7280; font-size: 14px; letter-spacing: .1em; }
-.hero-note {
-    margin: 18px auto 0; max-width: 520px; font-size: 12.5px; color: #6b7280; line-height: 1.8;
-}
+.hero-by { color: var(--sub); font-size: 12px; letter-spacing: .3em; }
+.hero-note { margin: 22px auto 0; max-width: 480px; font-size: 12px; color: var(--sub); line-height: 2; }
 
 /* 入力欄 */
+.stTextInput label p { font-size: 13px !important; color: var(--sub) !important; letter-spacing: .08em; }
 .stTextInput input {
-    border-radius: 14px !important; border: 1.5px solid #e9d5ff !important;
-    background: #fff !important; padding: 12px 14px !important;
+    border-radius: 2px !important; border: 1px solid var(--line) !important;
+    background: var(--card) !important; padding: 12px 14px !important; color: var(--ink) !important;
 }
-.stTextInput input:focus { border-color: #a855f7 !important; box-shadow: 0 0 0 3px #f3e8ff !important; }
+.stTextInput input:focus { border-color: var(--gold) !important; box-shadow: none !important; }
 
-/* フォーム枠は消して、質問ごとのカードを見せる */
+/* 質問カード */
 [data-testid="stForm"] { border: none !important; padding: 0 !important; background: transparent !important; }
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: #ffffff; border: 1px solid #f1e8ff !important; border-radius: 22px !important;
-    box-shadow: 0 8px 24px rgba(124, 58, 237, .07);
+    background: var(--card); border: 1px solid var(--line) !important; border-radius: 2px !important;
+    box-shadow: none;
 }
 .q-no {
-    display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: .15em;
-    color: #fff; background: linear-gradient(90deg, #7c3aed, #ec4899);
-    padding: 3px 12px; border-radius: 999px; margin-bottom: 8px;
+    display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: .3em;
+    color: var(--gold); margin-bottom: 8px;
 }
-.q-text { font-size: 16px; font-weight: 700; color: #1f2937; line-height: 1.7; margin-bottom: 6px; }
+.q-text { font-family: var(--serif); font-size: 16.5px; font-weight: 700; line-height: 1.8; color: var(--ink); margin-bottom: 8px; }
 
-/* 選択肢をカード風に */
-.stRadio div[role="radiogroup"] { gap: 8px; }
+/* 選択肢 */
+.stRadio div[role="radiogroup"] { gap: 6px; }
 .stRadio div[role="radiogroup"] label {
     display: flex !important; align-items: flex-start !important;
-    padding: 12px 14px; border: 1.5px solid #ece7f5; border-radius: 14px;
-    background: #fcfbff; transition: all .15s ease; cursor: pointer;
+    padding: 11px 14px; border: 1px solid var(--line); border-radius: 2px;
+    background: transparent; transition: all .15s ease; cursor: pointer;
 }
-.stRadio div[role="radiogroup"] label:hover { border-color: #c4b5fd; background: #f7f3ff; transform: translateY(-1px); }
+.stRadio div[role="radiogroup"] label:hover { border-color: var(--gold); background: var(--gold-soft); }
 .stRadio div[role="radiogroup"] label:has(input:checked) {
-    border-color: #8b5cf6; background: linear-gradient(135deg, #f5f0ff, #fff0f8);
-    box-shadow: 0 4px 14px rgba(139, 92, 246, .18);
+    border-color: var(--ink); background: var(--ink);
 }
-.stRadio div[role="radiogroup"] label p { margin: 0 !important; font-size: 14px !important; line-height: 1.6; }
+.stRadio div[role="radiogroup"] label:has(input:checked) p { color: #f4f1ec !important; }
+.stRadio div[role="radiogroup"] label p { margin: 0 !important; font-size: 14px !important; line-height: 1.7; color: var(--ink); }
 
 /* 送信ボタン */
 [data-testid="stFormSubmitButton"] button {
-    border: none !important; border-radius: 16px !important; padding: 14px 0 !important;
-    font-size: 17px !important; font-weight: 900 !important; color: #fff !important;
-    background: linear-gradient(90deg, #7c3aed, #ec4899) !important;
-    box-shadow: 0 10px 24px rgba(168, 85, 247, .35); transition: transform .15s ease;
+    border: 1px solid var(--ink) !important; border-radius: 2px !important; padding: 14px 0 !important;
+    font-size: 14px !important; font-weight: 700 !important; letter-spacing: .3em; color: #f4f1ec !important;
+    background: var(--ink) !important; box-shadow: none; transition: all .2s ease;
 }
-[data-testid="stFormSubmitButton"] button:hover { transform: translateY(-2px); }
+[data-testid="stFormSubmitButton"] button:hover { background: var(--gold) !important; border-color: var(--gold) !important; }
 
 /* 結果カード */
 .result-card {
-    text-align: center; color: #fff; padding: 34px 22px; border-radius: 28px; margin: 12px 0 8px;
-    background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
-    box-shadow: 0 18px 40px rgba(168, 85, 247, .35);
+    text-align: center; color: #f4f1ec; padding: 44px 26px 32px; border-radius: 2px; margin: 14px 0 8px;
+    background: #1f1d1b; border: 1px solid #1f1d1b; outline: 1px solid var(--gold); outline-offset: -10px;
 }
-.result-label { font-size: 13px; opacity: .9; letter-spacing: .08em; }
-.result-code { font-size: 4.2rem; font-weight: 900; letter-spacing: .12em; line-height: 1.15; margin: 6px 0; }
-.result-type { font-size: 1.35rem; font-weight: 900; margin-bottom: 14px; }
+.result-label { font-size: 12px; color: #b9b2a5; letter-spacing: .2em; }
+.result-code {
+    font-family: var(--serif); font-size: 4rem; font-weight: 800; letter-spacing: .25em;
+    line-height: 1.2; margin: 12px 0 8px; color: #d4b483; padding-left: .25em;
+}
+.result-type { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; letter-spacing: .1em; margin-bottom: 20px; }
 .result-desc {
-    text-align: left; font-size: 14px; line-height: 1.9; background: rgba(255,255,255,.16);
-    border-radius: 16px; padding: 14px 16px;
+    text-align: left; font-size: 13.5px; line-height: 2; color: #d9d3c7;
+    border-top: 1px solid #3a3733; padding: 18px 6px 0;
 }
 
 /* セクション見出し */
-.sec-title { font-size: 1.15rem; font-weight: 900; color: #1f2937; margin: 30px 0 14px; }
-.sec-title::before {
-    content: ""; display: inline-block; width: 6px; height: 1.1em; margin-right: 10px;
-    border-radius: 3px; vertical-align: -3px; background: linear-gradient(#7c3aed, #ec4899);
+.sec-title {
+    font-family: var(--serif); font-size: 1.1rem; font-weight: 700; letter-spacing: .15em;
+    color: var(--ink); margin: 38px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
 }
 
 /* 軸バー */
-.axis { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 6px 18px rgba(124,58,237,.06); }
-.axis-title { font-size: 11px; font-weight: 700; letter-spacing: .15em; color: #9ca3af; margin-bottom: 6px; }
-.axis-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 8px; }
-.axis-head b { color: #7c3aed; font-size: 17px; }
-.axis-track { height: 12px; background: #fbcfe8; border-radius: 999px; overflow: hidden; }
-.axis-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+.axis { background: transparent; padding: 10px 0 14px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.axis-title { font-size: 10.5px; font-weight: 500; letter-spacing: .3em; color: var(--gold); margin-bottom: 8px; }
+.axis-head { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--sub); margin-bottom: 8px; }
+.axis-head b { color: var(--ink); font-family: var(--serif); font-size: 18px; font-weight: 700; }
+.axis-track { height: 3px; background: var(--line); border-radius: 0; overflow: visible; position: relative; }
+.axis-fill { height: 100%; background: var(--ink); border-radius: 0; position: relative; }
+.axis-fill::after {
+    content: ""; position: absolute; right: -4px; top: -3px; width: 9px; height: 9px;
+    background: var(--gold); transform: rotate(45deg);
+}
 
 /* プロファイリング */
-.prof { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; border-left: 5px solid #a855f7; box-shadow: 0 6px 18px rgba(124,58,237,.06); }
-.prof-tag { font-size: 11px; font-weight: 900; letter-spacing: .15em; color: #a855f7; margin-bottom: 4px; }
-.prof-text { font-size: 14px; line-height: 1.8; color: #374151; }
+.prof { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 2px; padding: 14px 18px; margin-bottom: 10px; }
+.prof-tag { font-size: 10.5px; font-weight: 500; letter-spacing: .3em; color: var(--gold); margin-bottom: 4px; }
+.prof-text { font-size: 13.5px; line-height: 1.95; color: var(--ink); }
 
 /* 早見表 */
-.mbti-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12px; text-align: center; table-layout: fixed; }
-.mbti-table th { background: #f3e8ff; color: #5b21b6; font-weight: 700; padding: 8px 4px; border-radius: 10px; }
-.mbti-table td { background: #fff; padding: 8px 4px; border-radius: 10px; color: #4b5563; line-height: 1.5; }
-.mbti-table td strong { color: #7c3aed; }
-.mbti-table td.me {
-    background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-weight: 700;
-    box-shadow: 0 6px 16px rgba(168, 85, 247, .45); transform: scale(1.04);
-}
-.mbti-table td.me strong { color: #fff; }
+.mbti-table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: center; table-layout: fixed; }
+.mbti-table th { background: transparent; color: var(--sub); font-weight: 500; padding: 10px 4px; border: 1px solid var(--line); letter-spacing: .05em; }
+.mbti-table td { background: var(--card); padding: 10px 4px; border: 1px solid var(--line); color: var(--sub); line-height: 1.6; }
+.mbti-table td strong { color: var(--ink); font-family: var(--serif); }
+.mbti-table td.me { background: var(--ink); color: #d9d3c7; outline: 1px solid var(--gold); outline-offset: -4px; }
+.mbti-table td.me strong { color: #d4b483; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -480,7 +487,6 @@ if submitted:
         save_to_sheet(user_name, result_code, type_name, scores, user_answers)
 
         display_name = f"{user_name} さん" if user_name else "あなた"
-        st.balloons()
 
         # ---- 結果カード ----
         st.markdown(
