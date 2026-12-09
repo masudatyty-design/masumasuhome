@@ -446,7 +446,7 @@ with st.form("diagnosis_form"):
             )
         user_answers.append(ans)
 
-    submitted = st.form_submit_button("診断結果を判定する 🚀", use_container_width=True)
+    submitted = st.form_submit_button("診断結果を判定する ", use_container_width=True)
 
 if submitted:
     if None in user_answers:
