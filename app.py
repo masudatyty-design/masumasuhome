@@ -1,6 +1,7 @@
 import streamlit as st
 import requests
 from datetime import datetime
+from html import escape
 
 # ==========================================
 # 0. ページ設定 & Googleフォーム自動保存の設定
@@ -9,30 +10,123 @@ st.set_page_config(page_title="偽MBTI性格診断 by 増田拓真", page_icon="
 
 st.markdown("""
 <style>
-/* ラジオボタンの選択肢全体を強制的にフレックスボックスにして上揃えにする */
-.stRadio div[role="radiogroup"] label {
-    display: flex !important;
-    align-items: flex-start !important;
-}
-/* テキスト部分の余白や改行を綺麗に整える */
-.stRadio div[role="radiogroup"] label p {
-    margin: 0 !important;
-    word-break: break-word !important;
-}
-</style>
-""", unsafe_allow_html=True)
+@import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
 
-# スマホ表示をきれいにするためのデザイン調整
-st.markdown("""
-<style>
-/* 選択肢や文字が狭い画面でも綺麗に折り返されるようにする */
-p, span, label, div {
-    word-break: break-word !important;
+html, body, [class*="css"], .stApp {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif !important;
 }
-/* ラジオボタンの文字サイズをスマホで見やすい大きさに調整 */
-.stRadio label {
-    font-size: 14px !important;
+p, span, label, div { word-break: break-word !important; }
+
+/* 背景 */
+.stApp {
+    background: linear-gradient(160deg, #faf5ff 0%, #fff1f7 55%, #f0f6ff 100%);
 }
+header[data-testid="stHeader"] { background: transparent; }
+.block-container { padding-top: 2rem !important; max-width: 720px; }
+
+/* ヒーロー */
+.hero { text-align: center; padding: 28px 0 8px; }
+.hero-badge {
+    display: inline-block; font-size: 11px; letter-spacing: .25em; font-weight: 700;
+    color: #7c3aed; background: #ede9fe; padding: 5px 14px; border-radius: 999px;
+}
+.hero h1 {
+    font-size: 2.6rem; font-weight: 900; line-height: 1.25; margin: 14px 0 6px; padding: 0;
+    background: linear-gradient(90deg, #7c3aed, #ec4899);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-by { color: #6b7280; font-size: 14px; letter-spacing: .1em; }
+.hero-note {
+    margin: 18px auto 0; max-width: 520px; font-size: 12.5px; color: #6b7280; line-height: 1.8;
+}
+
+/* 入力欄 */
+.stTextInput input {
+    border-radius: 14px !important; border: 1.5px solid #e9d5ff !important;
+    background: #fff !important; padding: 12px 14px !important;
+}
+.stTextInput input:focus { border-color: #a855f7 !important; box-shadow: 0 0 0 3px #f3e8ff !important; }
+
+/* フォーム枠は消して、質問ごとのカードを見せる */
+[data-testid="stForm"] { border: none !important; padding: 0 !important; background: transparent !important; }
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff; border: 1px solid #f1e8ff !important; border-radius: 22px !important;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, .07);
+}
+.q-no {
+    display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: .15em;
+    color: #fff; background: linear-gradient(90deg, #7c3aed, #ec4899);
+    padding: 3px 12px; border-radius: 999px; margin-bottom: 8px;
+}
+.q-text { font-size: 16px; font-weight: 700; color: #1f2937; line-height: 1.7; margin-bottom: 6px; }
+
+/* 選択肢をカード風に */
+.stRadio div[role="radiogroup"] { gap: 8px; }
+.stRadio div[role="radiogroup"] label {
+    display: flex !important; align-items: flex-start !important;
+    padding: 12px 14px; border: 1.5px solid #ece7f5; border-radius: 14px;
+    background: #fcfbff; transition: all .15s ease; cursor: pointer;
+}
+.stRadio div[role="radiogroup"] label:hover { border-color: #c4b5fd; background: #f7f3ff; transform: translateY(-1px); }
+.stRadio div[role="radiogroup"] label:has(input:checked) {
+    border-color: #8b5cf6; background: linear-gradient(135deg, #f5f0ff, #fff0f8);
+    box-shadow: 0 4px 14px rgba(139, 92, 246, .18);
+}
+.stRadio div[role="radiogroup"] label p { margin: 0 !important; font-size: 14px !important; line-height: 1.6; }
+
+/* 送信ボタン */
+[data-testid="stFormSubmitButton"] button {
+    border: none !important; border-radius: 16px !important; padding: 14px 0 !important;
+    font-size: 17px !important; font-weight: 900 !important; color: #fff !important;
+    background: linear-gradient(90deg, #7c3aed, #ec4899) !important;
+    box-shadow: 0 10px 24px rgba(168, 85, 247, .35); transition: transform .15s ease;
+}
+[data-testid="stFormSubmitButton"] button:hover { transform: translateY(-2px); }
+
+/* 結果カード */
+.result-card {
+    text-align: center; color: #fff; padding: 34px 22px; border-radius: 28px; margin: 12px 0 8px;
+    background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+    box-shadow: 0 18px 40px rgba(168, 85, 247, .35);
+}
+.result-label { font-size: 13px; opacity: .9; letter-spacing: .08em; }
+.result-code { font-size: 4.2rem; font-weight: 900; letter-spacing: .12em; line-height: 1.15; margin: 6px 0; }
+.result-type { font-size: 1.35rem; font-weight: 900; margin-bottom: 14px; }
+.result-desc {
+    text-align: left; font-size: 14px; line-height: 1.9; background: rgba(255,255,255,.16);
+    border-radius: 16px; padding: 14px 16px;
+}
+
+/* セクション見出し */
+.sec-title { font-size: 1.15rem; font-weight: 900; color: #1f2937; margin: 30px 0 14px; }
+.sec-title::before {
+    content: ""; display: inline-block; width: 6px; height: 1.1em; margin-right: 10px;
+    border-radius: 3px; vertical-align: -3px; background: linear-gradient(#7c3aed, #ec4899);
+}
+
+/* 軸バー */
+.axis { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 6px 18px rgba(124,58,237,.06); }
+.axis-title { font-size: 11px; font-weight: 700; letter-spacing: .15em; color: #9ca3af; margin-bottom: 6px; }
+.axis-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 8px; }
+.axis-head b { color: #7c3aed; font-size: 17px; }
+.axis-track { height: 12px; background: #fbcfe8; border-radius: 999px; overflow: hidden; }
+.axis-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+
+/* プロファイリング */
+.prof { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; border-left: 5px solid #a855f7; box-shadow: 0 6px 18px rgba(124,58,237,.06); }
+.prof-tag { font-size: 11px; font-weight: 900; letter-spacing: .15em; color: #a855f7; margin-bottom: 4px; }
+.prof-text { font-size: 14px; line-height: 1.8; color: #374151; }
+
+/* 早見表 */
+.mbti-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12px; text-align: center; table-layout: fixed; }
+.mbti-table th { background: #f3e8ff; color: #5b21b6; font-weight: 700; padding: 8px 4px; border-radius: 10px; }
+.mbti-table td { background: #fff; padding: 8px 4px; border-radius: 10px; color: #4b5563; line-height: 1.5; }
+.mbti-table td strong { color: #7c3aed; }
+.mbti-table td.me {
+    background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(168, 85, 247, .45); transform: scale(1.04);
+}
+.mbti-table td.me strong { color: #fff; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -276,30 +370,75 @@ QUESTIONS_DATA = [
 # ==========================================
 # 4. Streamlit UI 構築
 # ==========================================
-# 中央寄せで2行に分ける場合
-st.markdown("<h1 style='text-align: center;'> 偽MBTI性格診断<br>by 増田拓真</h1>", unsafe_allow_html=True)
-st.caption("※とんでもない結果が出たからといって、あなたの人格の素晴らしさは揺るがない。これからも増田拓真をよろしく。")
-st.markdown("---")
+TABLE_CELLS = {
+    "1357": "レインボー<br>じゃんぼ", "1358": "令和ロマン<br>くるま",
+    "1367": "エバース<br>佐々木（ネタ内）", "1368": "ランジャタイ<br>国崎",
+    "1457": "有吉弘行", "1458": "霜降り明星<br>粗品",
+    "1467": "令和ロマン<br>ケムリ", "1468": "千鳥<br>ノブ",
+    "2357": "ハリウッド<br>ザコシショウ", "2358": "真空ジェシカ<br>川北",
+    "2367": "千鳥<br>大吾(MC)", "2368": "めぞん<br>吉野",
+    "2457": "マツコ<br>デラックス", "2458": "ウエストランド<br>井口",
+    "2467": "トンツカタン<br>森本<br>ヒコロヒー", "2468": "真空ジェシカ<br>ガク",
+}
 
-user_name = st.text_input("👤 ニックネーム / お名前を入力してください", placeholder="例: たくま、匿名希望 など")
+def build_type_table(my_code=None):
+    cols = [("57", "攻撃的な常人"), ("58", "攻撃的な奇人"), ("67", "防御的な常人"), ("68", "防御的な奇人")]
+    rows = [("13", "明るいボケ"), ("14", "明るいツッコミ"), ("23", "暗いボケ"), ("24", "暗いツッコミ")]
+    head = "".join(f"<th>{n}<br>({c})</th>" for c, n in cols)
+    body = ""
+    for rc, rn in rows:
+        cells = ""
+        for cc, _ in cols:
+            code = rc + cc
+            cls = ' class="me"' if code == my_code else ""
+            cells += f"<td{cls}><strong>【{code}】</strong><br>{TABLE_CELLS[code]}</td>"
+        body += f"<tr><th>{rn}<br>({rc})</th>{cells}</tr>"
+    return f'<table class="mbti-table"><thead><tr><th></th>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+def axis_bar_html(title, left_label, right_label, left_pct):
+    right_pct = 100 - left_pct
+    return (
+        f'<div class="axis"><div class="axis-title">{title}</div>'
+        f'<div class="axis-head"><span>{left_label} <b>{left_pct}%</b></span>'
+        f'<span><b>{right_pct}%</b> {right_label}</span></div>'
+        f'<div class="axis-track"><div class="axis-fill" style="width:{left_pct}%"></div></div></div>'
+    )
+
+# ---- ヒーロー ----
+st.markdown(
+    '<div class="hero">'
+    '<span class="hero-badge">PERSONALITY TEST</span>'
+    '<h1>偽MBTI<br>性格診断</h1>'
+    '<div class="hero-by">by 増田拓真</div>'
+    '<div class="hero-note">※とんでもない結果が出たからといって、あなたの人格の素晴らしさは揺るがない。<br>これからも増田拓真をよろしく。</div>'
+    '</div>',
+    unsafe_allow_html=True,
+)
+st.write("")
+
+user_name = st.text_input("👤 ニックネーム / お名前", placeholder="例: たくま、匿名希望 など")
+st.write("")
 
 user_answers = []
 with st.form("diagnosis_form"):
     for idx, q_info in enumerate(QUESTIONS_DATA):
-        # 質問文を独立して大きく見やすく表示
-        st.markdown(f"**{q_info['question']}**")
-        
-        # ラジオボタンの二重ラベルを消して、選択肢だけをスッキリ配置
-        ans = st.radio(
-            label="選択肢",
-            options=list(q_info["options"].keys()),
-            index=None,
-            key=f"q_{idx}",
-            label_visibility="collapsed"
-        )
+        # "Q1. ○○" を番号バッジと本文に分ける
+        q_no, _, q_body = q_info["question"].partition(". ")
+        with st.container(border=True):
+            st.markdown(
+                f'<span class="q-no">{escape(q_no)} / {len(QUESTIONS_DATA)}</span>'
+                f'<div class="q-text">{escape(q_body)}</div>',
+                unsafe_allow_html=True,
+            )
+            ans = st.radio(
+                label="選択肢",
+                options=list(q_info["options"].keys()),
+                index=None,
+                key=f"q_{idx}",
+                label_visibility="collapsed",
+            )
         user_answers.append(ans)
-        st.markdown("---") # 質問ごとに綺麗な区切り線を挟む
-    
+
     submitted = st.form_submit_button("診断結果を判定する 🚀", use_container_width=True)
 
 if submitted:
@@ -308,143 +447,79 @@ if submitted:
     else:
         scores = {"明": 0, "暗": 0, "ボ": 0, "ツ": 0, "攻": 0, "防": 0, "常": 0, "奇": 0}
         for i, answer in enumerate(user_answers):
-            option_scores = QUESTIONS_DATA[i]["options"].get(answer, {})
-            for axis, val in option_scores.items():
+            for axis, val in QUESTIONS_DATA[i]["options"].get(answer, {}).items():
                 scores[axis] += val
 
         win_1 = "明" if scores["明"] >= scores["暗"] else "暗"
         diff_1 = abs(scores["明"] - scores["暗"])
-        axis1 = "1" if win_1 == "明" else "2"
-
         win_2 = "ボ" if scores["ボ"] >= scores["ツ"] else "ツ"
         diff_2 = abs(scores["ボ"] - scores["ツ"])
-        axis2 = "3" if win_2 == "ボ" else "4"
-
         win_3 = "攻" if scores["攻"] >= scores["防"] else "防"
         diff_3 = abs(scores["攻"] - scores["防"])
-        axis3 = "5" if win_3 == "攻" else "6"
-
         win_4 = "常" if scores["常"] >= scores["奇"] else "奇"
         diff_4 = abs(scores["常"] - scores["奇"])
-        axis4 = "7" if win_4 == "常" else "8"
 
-        result_code = f"{axis1}{axis2}{axis3}{axis4}"
-        description = TYPE_DESCRIPTIONS.get(result_code, "解説が見つかりませんでした。")
-        type_name = description.split('】')[0].replace("【", "")
-        
-        # 差分を強調してパーセントを計算（差を1.5倍にしてメリハリをつける）
-        diff_m = scores["明"] - scores["暗"]
-        pct_m = max(0, min(100, 50 + int(diff_m * 1.5)))
-        pct_a = 100 - pct_m
+        result_code = (
+            ("1" if win_1 == "明" else "2")
+            + ("3" if win_2 == "ボ" else "4")
+            + ("5" if win_3 == "攻" else "6")
+            + ("7" if win_4 == "常" else "8")
+        )
+        description = TYPE_DESCRIPTIONS.get(result_code, "【不明】\n解説が見つかりませんでした。")
+        type_name = description.split("】")[0].replace("【", "")
+        type_body = description.split("】")[1].strip()
 
-        diff_b = scores["ボ"] - scores["ツ"]
-        pct_b = max(0, min(100, 50 + int(diff_b * 1.5)))
-        pct_t = 100 - pct_b
+        def to_pct(a, b):
+            return max(0, min(100, 50 + int((scores[a] - scores[b]) * 1.5)))
 
-        diff_k = scores["攻"] - scores["防"]
-        pct_k = max(0, min(100, 50 + int(diff_k * 1.5)))
-        pct_d = 100 - pct_k
+        pct_m = to_pct("明", "暗")
+        pct_b = to_pct("ボ", "ツ")
+        pct_k = to_pct("攻", "防")
+        pct_j = to_pct("常", "奇")
 
-        diff_j = scores["常"] - scores["奇"]
-        pct_j = max(0, min(100, 50 + int(diff_j * 1.5)))
-        pct_ki = 100 - pct_j
-
-        # Googleフォーム経由でスプレッドシートへ自動送信
         save_to_sheet(user_name, result_code, type_name, scores, user_answers)
 
         display_name = f"{user_name} さん" if user_name else "あなた"
-        st.success("🎉 診断が完了しました！")
-        
-        st.markdown(f"## 🎭 {display_name} の性格コードは、、、 **【{result_code}】**！")
-        st.markdown(f"### **{description.split('】')[0]}】**")
-        st.info(description.split('】')[1].strip())
-        
-        st.markdown("---")
-        st.subheader("📊 4軸ステータス比率")
-        st.write(f"- **【明暗軸】** 根明: **{pct_m}%** vs 根暗: **{pct_a}%**")
-        st.progress(pct_m / 100)
-        st.write(f"- **【ボツ軸】** ボケ: **{pct_b}%** vs ツッコミ: **{pct_t}%**")
-        st.progress(pct_b / 100)
-        st.write(f"- **【攻防軸】** 攻撃: **{pct_k}%** vs 防御: **{pct_d}%**")
-        st.progress(pct_k / 100)
-        st.write(f"- **【常奇軸】** 常人: **{pct_j}%** vs 奇人: **{pct_ki}%**")
-        st.progress(pct_j / 100)
+        st.balloons()
 
-        st.markdown("---")
-        st.subheader("🔍 プロファイリング分析")
-        st.write(f"- **【明暗】** {get_diff_comment(win_1, diff_1)}")
-        st.write(f"- **【ボツ】** {get_diff_comment(win_2, diff_2)}")
-        st.write(f"- **【攻防】** {get_diff_comment(win_3, diff_3)}")
-        st.write(f"- **【常奇】** {get_diff_comment(win_4, diff_4)}")
-# ==========================================
-# 16タイプ分布早見表の表示
-# ==========================================
-if submitted:
- st.markdown("---")
- st.markdown("### 🧩 16タイプ分布早見表")
+        # ---- 結果カード ----
+        st.markdown(
+            f'<div class="result-card">'
+            f'<div class="result-label">{escape(display_name)} の性格コードは、、、</div>'
+            f'<div class="result-code">{result_code}</div>'
+            f'<div class="result-type">{escape(type_name)}</div>'
+            f'<div class="result-desc">{escape(type_body).replace(chr(10), "<br>")}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
- table_html = """
-        <style>
-        .mbti-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-            text-align: center;
-        }
-        .mbti-table th {
-            background-color: #f0f2f6;
-            color: #31333F;
-            font-weight: bold;
-            padding: 8px 4px;
-            border: 1px solid #ddd;
-        }
-        .mbti-table td {
-            padding: 8px 4px;
-            border: 1px solid #ddd;
-            vertical-align: middle;
-        }
-        </style>
+        # ---- 4軸ステータス ----
+        st.markdown('<div class="sec-title">4軸ステータス比率</div>', unsafe_allow_html=True)
+        st.markdown(
+            axis_bar_html("明暗軸", "根明", "根暗", pct_m)
+            + axis_bar_html("ボツ軸", "ボケ", "ツッコミ", pct_b)
+            + axis_bar_html("攻防軸", "攻撃", "防御", pct_k)
+            + axis_bar_html("常奇軸", "常人", "奇人", pct_j),
+            unsafe_allow_html=True,
+        )
 
-        <table class="mbti-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>攻撃的な常人 <br>(57)</th>
-              <th>攻撃的な奇人<br> (58)</th>
-              <th>防御的な常人 <br>(67)</th>
-              <th>防御的な奇人 <br>(68)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>明るいボケ<br> (13)</th>
-              <td><strong>【1357】</strong><br>レインボー<br>じゃんぼ</td>
-              <td><strong>【1358】</strong><br>令和ロマン<br>くるま</td>
-              <td><strong>【1367】</strong><br>エバース<br>佐々木（ネタ内）</td>
-              <td><strong>【1368】</strong><br>ランジャタイ<br>国崎</td>
-            </tr>
-            <tr>
-              <th>明るいツッコミ<br> (14)</th>
-              <td><strong>【1457】</strong><br>有吉弘行</td>
-              <td><strong>【1458】</strong><br>霜降り明星<br>粗品</td>
-              <td><strong>【1467】</strong><br>令和ロマン<br>ケムリ</td>
-              <td><strong>【1468】</strong><br>千鳥<br>ノブ</td>
-            </tr>
-            <tr>
-              <th>暗いボケ<br> (23)</th>
-              <td><strong>【2357】</strong><br>ハリウッド<br>ザコシショウ</td>
-              <td><strong>【2358】</strong><br>真空ジェシカ<br>川北</td>
-              <td><strong>【2367】</strong><br>千鳥<br>大吾(MC)</td>
-              <td><strong>【2368】</strong><br>めぞん<br>吉野</td>
-            </tr>
-            <tr>
-              <th>暗いツッコミ <br>(24)</th>
-              <td><strong>【2457】</strong><br>マツコ<br>デラックス</td>
-              <td><strong>【2458】</strong><br>ウエストランド<br>井口</td>
-              <td><strong>【2467】</strong><br>トンツカタン<br>森本<br>ヒコロヒー</td>
-              <td><strong>【2468】</strong><br>真空ジェシカ<br>ガク</td>
-            </tr>
-          </tbody>
-        </table>
-        """
- st.markdown(table_html, unsafe_allow_html=True)
+        # ---- プロファイリング ----
+        st.markdown('<div class="sec-title">プロファイリング分析</div>', unsafe_allow_html=True)
+        profs = [
+            ("明暗", get_diff_comment(win_1, diff_1)),
+            ("ボツ", get_diff_comment(win_2, diff_2)),
+            ("攻防", get_diff_comment(win_3, diff_3)),
+            ("常奇", get_diff_comment(win_4, diff_4)),
+        ]
+        st.markdown(
+            "".join(
+                f'<div class="prof"><div class="prof-tag">{tag}</div>'
+                f'<div class="prof-text">{escape(text)}</div></div>'
+                for tag, text in profs
+            ),
+            unsafe_allow_html=True,
+        )
+
+        # ---- 16タイプ早見表（自分のタイプが光る） ----
+        st.markdown('<div class="sec-title">16タイプ分布早見表</div>', unsafe_allow_html=True)
+        st.markdown(build_type_table(result_code), unsafe_allow_html=True)
